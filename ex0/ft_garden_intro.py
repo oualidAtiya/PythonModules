@@ -1,8 +1,3 @@
-"""
-Simple garden program that displays basic information about a plant.
-Executed only when the script is run as the main program.
-"""
-
 if __name__ == "__main__":
     name = "Rose"
     height = 25

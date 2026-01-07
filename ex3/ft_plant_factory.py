@@ -13,14 +13,8 @@ class Plant:
         self.__name = name
         self.__height = height
         self.__age = age
-        print(f"Created: {name} ({height}cm, {age} days)")
+        print(f"Created: {self.__name} ({self.__height}cm, {self.__age} days)")
         Plant.count += 1
-
-    def get_info(self):
-        """
-        Display the plant's information.
-        """
-        print(f"{self.__name}: {self.__height}cm, {self.__age} days old")
 
 
 print("=== Plant Factory Output ===")

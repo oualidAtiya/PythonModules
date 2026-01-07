@@ -60,7 +60,6 @@ class Tree(Plant):
         """
         radius = self.__trunk_diameter / 100
         shade_area = 3.14 * (radius ** 2) * 100
-        # replace int with format
         print(f"{self._name} provides {shade_area:.0f}", end="")
         print("square meters of shade\n")
 

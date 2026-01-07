@@ -35,7 +35,7 @@ class SecurePlant:
         """
         return self.__age
 
-    def getName(self):
+    def get_name(self):
         """
         Return the name of the plant.
         """
@@ -63,6 +63,6 @@ p0.set_height(25)
 p0.set_age(30)
 print()
 p0.set_height(-5)
-name = p0.getName()
+name = p0.get_name()
 print()
 print(f"Current plant: {name} ({p0.get_height()}cm, {p0.get_age()} days)")

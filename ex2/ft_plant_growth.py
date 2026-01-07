@@ -49,4 +49,4 @@ for p in plant_list:
 print("=== Day 7 ===")
 for p in plant_list:
     p.get_info()
-print(f"Growth this week: +{i}cm")
+print(f"Growth this week: +{i * 3}cm")
