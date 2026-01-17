@@ -45,4 +45,5 @@ def ft_coordinate_system():
     print(f"Player at x={x}, y={y}, z={z}")
     print(f"Coordinates: X={x}, Y={y}, Z={z}")
 
+
 ft_coordinate_system()
