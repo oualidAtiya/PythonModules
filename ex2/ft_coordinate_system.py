@@ -13,8 +13,11 @@ def calculate_distance(f_position, s_position):
 def parse_position(position):
     try:
         p = position.split(',')
-        parsed_position = (int(p[0]), int(p[1]), int(p[2]))
-        print(f"Parsed position: {parsed_position}")
+        if len(p) == 3:
+            parsed_position = (int(p[0]), int(p[1]), int(p[2]))
+            print(f"Parsed position: {parsed_position}")
+        else:
+            raise ValueError("Error")
     except Exception as e:
         print(f'Parsing invalid coordinates: "{position}"')
         print(f"Error parsing coordinates: {e}")
@@ -31,7 +34,7 @@ def ft_coordinate_system():
     pos_b = (0, 0, 0)
     calculate_distance(pos_b, pos_a)
 
-    pos_a = "3, 4,0"
+    pos_a = "3,4,0"
     print(f'Parsing coordinates: {pos_a}')
     pos_a = parse_position(pos_a)
     calculate_distance(pos_b, pos_a)

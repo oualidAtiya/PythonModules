@@ -20,8 +20,8 @@ def ft_score_analytics():
         print(f"High score: {max(args_ints)}")
         print(f"Low score: {min(args_ints)}")
         print(f"Score range: {max(args_ints) - min(args_ints)}")
-    except Exception:
-        return
+    except Exception as e:
+        print(e)
 
 
 ft_score_analytics()
