@@ -47,42 +47,48 @@ def get_data():
             },
         },
         "sessions": [
-            {"player": "alice", "duration_minutes": 45, "score": 500, "completed": True},
-            {"player": "alice", "duration_minutes": 60, "score": 700, "completed": True},
-            {"player": "alice", "duration_minutes": 30, "score": 400, "completed": False},
-
-            {"player": "bob", "duration_minutes": 50, "score": 600, "completed": True},
-            {"player": "bob", "duration_minutes": 40, "score": 550, "completed": False},
-
-            {"player": "charlie", "duration_minutes": 70, "score": 800, "completed": True},
-            {"player": "charlie", "duration_minutes": 65, "score": 750, "completed": True},
-            {"player": "charlie", "duration_minutes": 55, "score": 600, "completed": False},
-
-            {"player": "diana", "duration_minutes": 35, "score": 500, "completed": True},
-        ],
-        "score_category_rules": {
-            "high": ">2000",
-            "medium": "1800-2000",
-            "low": "<1800",
-        },
-        "all_achievements": [
-            "first_kill",
-            "level_10",
-            "speed_runner",
-            "treasure_seeker",
-            "boss_slayer",
-            "combo_king",
-            "pixel_perfect",
-            "explorer",
-            "sharpshooter",
-            "survivor",
-            "strategist",
-            "veteran",
+            {
+                "player": "alice", "duration_minutes": 45,
+                "score": 500, "completed": True
+            },
+            {
+                "player": "alice", "duration_minutes": 60,
+                "score": 700, "completed": True
+            },
+            {
+                "player": "alice", "duration_minutes": 30,
+                "score": 400, "completed": False
+            },
+            {
+                "player": "bob", "duration_minutes": 50,
+                "score": 600, "completed": True
+            },
+            {
+                "player": "bob", "duration_minutes": 40,
+                "score": 550, "completed": False
+            },
+            {
+                "player": "charlie", "duration_minutes": 70,
+                "score": 800, "completed": True
+            },
+            {
+                "player": "charlie", "duration_minutes": 65,
+                "score": 750, "completed": True
+            },
+            {
+                "player": "charlie", "duration_minutes": 55,
+                "score": 600, "completed": False
+            },
+            {
+                "player": "diana", "duration_minutes": 35,
+                "score": 500, "completed": True
+            },
         ],
     }
     return data
 
-def  list_comprehension(players):
+
+def list_comprehension(players):
     high_scores = [
         player for player, v in players.items()
         if v.get('score') > 2000
@@ -99,8 +105,9 @@ def  list_comprehension(players):
     print("Active players: ", end="")
     print(active_players)
 
+
 def dict_comprehension(players):
-    players_scores = {k: v.get('score') for k,v in players.items()}
+    players_scores = {k: v.get('score') for k, v in players.items()}
     score_categories = {
         'high': len([v for v in players.values() if v.get('score') > 2000]),
         'low': len([v for v in players.values() if v.get('score') < 1800]),
@@ -122,11 +129,43 @@ def dict_comprehension(players):
 
 
 def set_comprehension(sessions, players):
-    pass
+    unique_player = set(v.get('player') for v in sessions)
+    unique_ach = set(
+        c for v in players.values() for c in v.get('achievements')
+    )
+    active_regions = set(v.get('region') for v in players.values())
+    print("Unique player: ", end="")
+    print(unique_player)
+    print("Unique achievements: ", end="")
+    print(unique_ach)
+    print("Active regions: ", end="")
+    print(active_regions)
 
 
 def combined_analytics(players):
-    pass
+    total_players = len([k for k in players])
+    total_unique_ach = len(
+        set(c for v in players.values() for c in v.get('achievements'))
+    )
+    scores = list(v.get('score') for v in players.values())
+    average_score = sum(scores) / len(scores)
+    max_score = max(scores)
+    top_performer = {
+        k: v for k, v in players.items() if v.get('score') == max_score
+    }
+    print("Total players: ", end="")
+    print(total_players)
+    print("Total unique achievements: ", end="")
+    print(total_unique_ach)
+    print("Average score: ", end="")
+    print(average_score)
+    print("Top performer: ", end="")
+    if len(top_performer) == 1:
+        name = list(top_performer)[0]
+        score = list(top_performer.values())[0].get('score')
+        ach_count = len(list(top_performer.values())[0].get('achievements'))
+        print(f"{name} ({score} points, {ach_count} achievements)")
+
 
 def ft_analytics_dashboard():
     print("=== Game Analytics Dashboard ===\n")
@@ -135,5 +174,13 @@ def ft_analytics_dashboard():
     list_comprehension(players)
     print("\n=== Dict Comprehension Examples ===")
     dict_comprehension(players)
+    print("=== Set Comprehension Examples ===")
+    set_comprehension(get_data().get('sessions'), players)
+    print("=== Combined Analysis ===")
+    combined_analytics(players)
 
-ft_analytics_dashboard()
+
+try:
+    ft_analytics_dashboard()
+except Exception as e:
+    print(e)

@@ -2,7 +2,7 @@ import math
 
 
 def calculate_distance(f_position, s_position):
-    if (f_position and s_position):
+    if f_position and s_position:
         x1, y1, z1 = f_position
         x2, y2, z2 = s_position
         distance = math.sqrt((x2-x1)**2 + (y2-y1)**2 + (z2-z1)**2)
@@ -26,7 +26,7 @@ def parse_position(position):
 
 def ft_coordinate_system():
     print("=== Game Coordinate System ===\n")
-    pos_a = (10, 20, None)
+    pos_a = (10, 20, 5)
     print(f"Position created: {pos_a}")
     pos_b = (0, 0, 0)
     calculate_distance(pos_b, pos_a)
