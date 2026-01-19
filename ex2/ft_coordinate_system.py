@@ -20,13 +20,13 @@ def parse_position(position):
         print(f"Error parsing coordinates: {e}")
         print("Error details - Type: ValueError", end="")
         print(f', Arg: ("{e}",)\n')
-        return
+        return None
     return parsed_position
 
 
 def ft_coordinate_system():
     print("=== Game Coordinate System ===\n")
-    pos_a = (10, 20, 5)
+    pos_a = (10, 20, None)
     print(f"Position created: {pos_a}")
     pos_b = (0, 0, 0)
     calculate_distance(pos_b, pos_a)
@@ -46,4 +46,7 @@ def ft_coordinate_system():
     print(f"Coordinates: X={x}, Y={y}, Z={z}")
 
 
-ft_coordinate_system()
+try:
+    ft_coordinate_system()
+except Exception as e:
+    print(e)

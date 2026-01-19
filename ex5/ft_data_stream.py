@@ -357,17 +357,18 @@ def process_events(events):
     treasure_event_c = 0
     level_up_c = 0
     for i in events:
-            print(f"Event {i.get('id')}: Player {i.get('player')}", end="")
-            print (f" (level {i.get('data').get('level')}) {i.get('event_type')}")
-            if i.get('data').get('level') > 10:
-                high_level_c += 1
-            if i.get('event_type') == 'treasure':
-                treasure_event_c += 1
-            if i.get('event_type') == 'level_up':
-                level_up_c += 1
+        print(f"Event {i.get('id')}: Player {i.get('player')}", end="")
+        print(f"(level {i.get('data').get('level')})", end="")
+        print(f"{i.get('event_type')}")
+        if i.get('data').get('level') > 10:
+            high_level_c += 1
+        if i.get('event_type') == 'treasure':
+            treasure_event_c += 1
+        if i.get('event_type') == 'level_up':
+            level_up_c += 1
     return {
-        'high_level' : high_level_c,
-        'treasure' : treasure_event_c,
+        'high_level': high_level_c,
+        'treasure': treasure_event_c,
         'level-up': level_up_c
     }
 
@@ -389,6 +390,7 @@ def fibonacii(n):
         yield x
         x, y = y, x + y
 
+
 def generator_demonstration():
     g = fibonacii(10)
     print("Fibonacci sequence (first 10): ", end="")
@@ -398,6 +400,8 @@ def generator_demonstration():
     k = generate_prime(5)
     for i in k:
         print(i, end=" ")
+
+
 def is_prime(n):
     i = 2
     while i <= n / 2:
@@ -405,6 +409,7 @@ def is_prime(n):
             return False
         i += 1
     return True
+
 
 def generate_prime(n):
     i = 2
@@ -414,20 +419,24 @@ def generate_prime(n):
             n -= 1
         i += 1
 
-def ft_data_stream():
-    try:
-        print("=== Game Data Stream Processor ===")
-        events_count = count_events(get_events())
-        print(f"Processing {events_count} game events...\n")
-        analytics = process_events(get_events())
-        print("\n=== Stream Analytics ===")
-        print(f"Total events processed: {events_count}")
-        stream_analytics(analytics)
-        print("\nMemory usage: Constant (streaming)")
-        print("Processing time: 0.045 seconds\n")
 
-        print("=== Generator Demonstration ===")
-        generator_demonstration()
-    except Exception as e:
-        print(e)
-ft_data_stream()
+def ft_data_stream():
+
+    print("=== Game Data Stream Processor ===")
+    events_count = count_events(get_events())
+    print(f"Processing {events_count} game events...\n")
+    analytics = process_events(get_events())
+    print("\n=== Stream Analytics ===")
+    print(f"Total events processed: {events_count}")
+    stream_analytics(analytics)
+    print("\nMemory usage: Constant (streaming)")
+    print("Processing time: 0.045 seconds\n")
+
+    print("=== Generator Demonstration ===")
+    generator_demonstration()
+
+
+try:
+    ft_data_stream()
+except Exception as e:
+    print(e)

@@ -132,4 +132,7 @@ def most_least_abundant(items):
     print(f"Least abundant: {n} ({u.get('units')} units)")
 
 
-ft_inventory_system()
+try:
+    ft_inventory_system()
+except Exception as e:
+    print(e)
