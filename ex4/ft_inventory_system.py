@@ -1,32 +1,33 @@
-def count_items(inventories):
+def count_items(inventories: dict) -> int:
     count = 0
     unique_items = set()
     for i in inventories.values():
-        count += len(i.values())
-        for j in i.keys():
+        for j, v in i.items():
+            count += v.get('quantity')
             unique_items.add(j)
     print(f"Total items in inventory: {count}")
     print(f"Unique item types: {len(unique_items)}\n")
     return count
 
 
-def count_percentages(inventories, total_items):
+def count_percentages(inventories: dict, total_items: int) -> dict:
     items = {}
     for i in inventories.values():
-        for j in i.keys():
+        for j, v in i.items():
+            # print(j, v)
             if j not in items:
-                items.update({j: 1})
+                items.update({j: v.get('quantity')})
             else:
-                items.update({j: items.get(j) + 1})
+                items.update({j: items.get(j) + v.get('quantity')})
 
     for k, v in items.items():
         percentage = (v / total_items) * 100
         items.update({k: {"units": v, "percentage": percentage}})
-        print(f"{k}: {v} units ({percentage}%)")
+        print(f"{k}: {v} units ({percentage:.1f}%)")
     return items
 
 
-def ft_inventory_system():
+def ft_inventory_system() -> None:
     inventories = {
         "alice": {
             "sword": {
@@ -72,7 +73,10 @@ def ft_inventory_system():
     print("\n=== Item Categories ===")
     display_item_categories(inventories)
     print("\n=== Management Suggestions ===")
-    print("???")
+    # print(items)
+    print("Restock needed: ", end="")
+    restock_items = [k for k, v in items.items() if v.get('units') <= 1]
+    print(restock_items)
     print("\n=== Dictionary Properties Demo ===")
     dict_keys = [j for k in inventories.values() for j in k.keys()]
     dict_values = [
@@ -84,7 +88,7 @@ def ft_inventory_system():
     print(f"{lookup_for_item(inventories, 'sword')}")
 
 
-def lookup_for_item(inventories, item):
+def lookup_for_item(inventories: dict, item: str) -> bool:
     for v in inventories.values():
         for i in v.keys():
             if i == item:
@@ -92,26 +96,26 @@ def lookup_for_item(inventories, item):
     return False
 
 
-def display_item_categories(inventories):
+def display_item_categories(inventories: dict) -> None:
     moderate = {}
     scarce = {}
     for i in inventories.values():
         for k, j in i.items():
             if j.get("category") == 'moderate':
                 if k in moderate:
-                    moderate.update({k: moderate.get(k) + 1})
+                    moderate.update({k: moderate.get(k) + j.get('quantity')})
                 else:
-                    moderate.update({k: 1})
+                    moderate.update({k: j.get('quantity')})
             elif j.get("category") == 'scarce':
-                if k in moderate:
-                    scarce.update({k: scarce.get(k) + 1})
+                if k in scarce:
+                    scarce.update({k: scarce.get(k) + j.get('quantity')})
                 else:
-                    scarce.update({k: 1})
+                    scarce.update({k: j.get('quantity')})
     print("Moderate: ", moderate)
     print("Scarce: ", scarce)
 
 
-def most_least_abundant(items):
+def most_least_abundant(items: dict) -> None:
     most_abundant = None
     biggest_percentage = -1
     least_abundant = None

@@ -1,7 +1,9 @@
 import math
 
 
-def calculate_distance(f_position, s_position):
+def calculate_distance(
+        f_position: None | tuple, s_position: None | tuple
+) -> None:
     if f_position and s_position:
         x1, y1, z1 = f_position
         x2, y2, z2 = s_position
@@ -10,24 +12,24 @@ def calculate_distance(f_position, s_position):
         print(f"{distance:.2f}\n")
 
 
-def parse_position(position):
+def parse_position(position: str) -> None | tuple:
     try:
         p = position.split(',')
         if len(p) == 3:
             parsed_position = (int(p[0]), int(p[1]), int(p[2]))
             print(f"Parsed position: {parsed_position}")
         else:
-            raise ValueError("Error")
-    except Exception as e:
+            raise ValueError("Number of Arguments Not Three")
+    except Exception as error:
         print(f'Parsing invalid coordinates: "{position}"')
-        print(f"Error parsing coordinates: {e}")
-        print("Error details - Type: ValueError", end="")
-        print(f', Arg: ("{e}",)\n')
+        print(f"Error parsing coordinates: {error}")
+        print("Error details - ", end="")
+        print(f', Arg: ("{error}",)\n')
         return None
     return parsed_position
 
 
-def ft_coordinate_system():
+def ft_coordinate_system() -> None:
     print("=== Game Coordinate System ===\n")
     pos_a = (10, 20, 5)
     print(f"Position created: {pos_a}")

@@ -1,7 +1,7 @@
 import sys
 
 
-def ft_command_quest():
+def ft_command_quest() -> None:
     try:
         argc = len(sys.argv)
         argv = sys.argv
@@ -17,7 +17,7 @@ def ft_command_quest():
                 count += 1
         print(f"Total arguments: {argc}")
     except Exception:
-        return
+        return None
 
 
 ft_command_quest()

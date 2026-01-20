@@ -1,4 +1,4 @@
-def ft_achievement_tracker():
+def ft_achievement_tracker() -> None:
     print("=== Achievement Tracker System ===\n")
     alice = {
         'first_kill', 'first_kill', 'level_10',

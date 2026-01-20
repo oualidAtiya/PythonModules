@@ -1,4 +1,4 @@
-def get_data():
+def get_data() -> dict:
     data = {
         "players": {
             "alice": {
@@ -88,7 +88,7 @@ def get_data():
     return data
 
 
-def list_comprehension(players):
+def list_comprehension(players: dict) -> None:
     high_scores = [
         player for player, v in players.items()
         if v.get('score') > 2000
@@ -106,7 +106,7 @@ def list_comprehension(players):
     print(active_players)
 
 
-def dict_comprehension(players):
+def dict_comprehension(players: dict) -> None:
     players_scores = {k: v.get('score') for k, v in players.items()}
     score_categories = {
         'high': len([v for v in players.values() if v.get('score') > 2000]),
@@ -128,7 +128,7 @@ def dict_comprehension(players):
     print(achievement_count)
 
 
-def set_comprehension(sessions, players):
+def set_comprehension(sessions: dict, players: dict) -> None:
     unique_player = set(v.get('player') for v in sessions)
     unique_ach = set(
         c for v in players.values() for c in v.get('achievements')
@@ -142,7 +142,7 @@ def set_comprehension(sessions, players):
     print(active_regions)
 
 
-def combined_analytics(players):
+def combined_analytics(players: dict) -> None:
     total_players = len([k for k in players])
     total_unique_ach = len(
         set(c for v in players.values() for c in v.get('achievements'))
@@ -167,7 +167,7 @@ def combined_analytics(players):
         print(f"{name} ({score} points, {ach_count} achievements)")
 
 
-def ft_analytics_dashboard():
+def ft_analytics_dashboard() -> None:
     print("=== Game Analytics Dashboard ===\n")
     players = get_data().get('players')
     print("=== List Comprehension Examples ===")

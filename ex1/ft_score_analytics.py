@@ -1,14 +1,14 @@
 import sys
 
 
-def ft_score_analytics():
+def ft_score_analytics() -> None:
     argv = sys.argv
     args_len = len(argv)
     args_ints = []
     if args_len == 1:
         print("No scores provided. Usage: python3 ", end="")
         print("ft_score_analytics.py <score1> <score2> ...")
-        return
+        return None
     try:
         for i in argv[1:]:
             args_ints.append(int(i))

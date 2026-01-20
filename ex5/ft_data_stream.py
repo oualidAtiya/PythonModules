@@ -345,14 +345,14 @@ def get_events():
         yield i
 
 
-def count_events(events):
+def count_events(events) -> int:
     count = 0
     for _ in events:
         count += 1
     return count
 
 
-def process_events(events):
+def process_events(events) -> dict:
     high_level_c = 0
     treasure_event_c = 0
     level_up_c = 0
@@ -373,13 +373,13 @@ def process_events(events):
     }
 
 
-def stream_analytics(analytics):
+def stream_analytics(analytics: dict) -> None:
     print(f"High-level players (10+): {analytics.get('high_level')}")
     print(f"Treasure events: {analytics.get('treasure')}")
     print(f"Level-up events: {analytics.get('level-up')}")
 
 
-def fibonacii(n):
+def fibonacci(n: int):
     if n == 0 or n == 1:
         pass
     else:
@@ -391,8 +391,8 @@ def fibonacii(n):
         x, y = y, x + y
 
 
-def generator_demonstration():
-    g = fibonacii(10)
+def generator_demonstration() -> None:
+    g = fibonacci(10)
     print("Fibonacci sequence (first 10): ", end="")
     for i in g:
         print(i, end=" ")
@@ -402,7 +402,7 @@ def generator_demonstration():
         print(i, end=" ")
 
 
-def is_prime(n):
+def is_prime(n: int) -> bool:
     i = 2
     while i <= n / 2:
         if n % i == 0:
@@ -411,7 +411,7 @@ def is_prime(n):
     return True
 
 
-def generate_prime(n):
+def generate_prime(n: int):
     i = 2
     while n > 0:
         if is_prime(i):
@@ -420,7 +420,7 @@ def generate_prime(n):
         i += 1
 
 
-def ft_data_stream():
+def ft_data_stream() -> None:
 
     print("=== Game Data Stream Processor ===")
     events_count = count_events(get_events())
