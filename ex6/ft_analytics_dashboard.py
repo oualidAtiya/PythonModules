@@ -2,7 +2,7 @@ def get_data() -> dict:
     data = {
         "players": {
             "alice": {
-                "score": 2300,
+                "score": 0,
                 "sessions_played": 12,
                 "region": "north",
                 "achievements": [

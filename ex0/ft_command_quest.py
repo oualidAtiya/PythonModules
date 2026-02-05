@@ -16,8 +16,8 @@ def ft_command_quest() -> None:
                 print(f"Argument {count}: {i}")
                 count += 1
         print(f"Total arguments: {argc}")
-    except Exception:
-        return None
+    except Exception as e:
+        print(e)
 
 
 ft_command_quest()
