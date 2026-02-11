@@ -148,4 +148,5 @@ def main() -> None:
         print(f"{e.__class__.__name__}: {e}")
 
 
-main()
+if __name__ == '__main__':
+    main()

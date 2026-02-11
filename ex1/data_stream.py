@@ -20,7 +20,7 @@ class DataStream(ABC):
 
 
 class SensorStream(DataStream):
-    def __init__(self, stream_id) -> None:
+    def __init__(self, stream_id: str) -> None:
         print("Initializing Sensor Stream...")
         print(f"Stream ID: {stream_id}, Type: Environmental Data")
         super().__init__(stream_id)
@@ -65,7 +65,7 @@ class SensorStream(DataStream):
 
 
 class TransactionStream(DataStream):
-    def __init__(self, stream_id) -> None:
+    def __init__(self, stream_id: str) -> None:
         print("Initializing Transaction Stream...")
         print(f"Stream ID: {stream_id}, Type: Financial Data")
         super().__init__(stream_id)
@@ -120,7 +120,7 @@ class TransactionStream(DataStream):
 
 
 class EventStream(DataStream):
-    def __init__(self, stream_id) -> None:
+    def __init__(self, stream_id: str) -> None:
         print("Initializing Event Stream...")
         print(f"Stream ID: {stream_id}, Type: System Events")
         super().__init__(stream_id)
