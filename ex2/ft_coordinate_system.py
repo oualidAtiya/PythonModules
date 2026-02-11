@@ -20,38 +20,39 @@ def parse_position(position: str) -> None | tuple:
             print(f"Parsed position: {parsed_position}")
         else:
             raise ValueError("Number of Arguments Not Three")
-    except Exception as error:
+    except Exception as e:
         print(f'Parsing invalid coordinates: "{position}"')
-        print(f"Error parsing coordinates: {error}")
-        print("Error details - ", end="")
-        print(f', Arg: ("{error}",)\n')
+        print(f"Error parsing coordinates: {e}")
+        print(f"Error details - Type: {e.__class__.__name__}", end="")
+        print(f', Arg: ("{e}",)\n')
         return None
     return parsed_position
 
 
 def ft_coordinate_system() -> None:
-    print("=== Game Coordinate System ===\n")
-    pos_a = (10, 20, 5)
-    print(f"Position created: {pos_a}")
-    pos_b = (0, 0, 0)
-    calculate_distance(pos_b, pos_a)
+    try:
+        print("=== Game Coordinate System ===\n")
+        pos_a = (10, 20, 5)
+        print(f"Position created: {pos_a}")
+        pos_b = (0, 0, 0)
+        calculate_distance(pos_b, pos_a)
 
-    pos_a = "3,4,0"
-    print(f'Parsing coordinates: {pos_a}')
-    pos_a = parse_position(pos_a)
-    calculate_distance(pos_b, pos_a)
+        pos_a = "3,4,0"
+        print(f'Parsing coordinates: {pos_a}')
+        pos_a = parse_position(pos_a)
+        calculate_distance(pos_b, pos_a)
 
-    pos_a = "abc,def,ghi"
-    pos_a = parse_position(pos_a)
-    calculate_distance(pos_b, pos_a)
+        pos_a = "abc,def,ghi"
+        pos_a = parse_position(pos_a)
+        calculate_distance(pos_b, pos_a)
 
-    print("Unpacking demonstration:")
-    x, y, z = (3, 4, 0)
-    print(f"Player at x={x}, y={y}, z={z}")
-    print(f"Coordinates: X={x}, Y={y}, Z={z}")
+        print("Unpacking demonstration:")
+        x, y, z = (3, 4, 0)
+        print(f"Player at x={x}, y={y}, z={z}")
+        print(f"Coordinates: X={x}, Y={y}, Z={z}")
+    except Exception as e:
+        print(e)
 
 
-try:
+if __name__ == '__main__':
     ft_coordinate_system()
-except Exception as e:
-    print(e)

@@ -1,19 +1,20 @@
 import sys
 
-def count_items(inventories: dict) -> int:
+
+def count_items(data: dict) -> int:
     count = 0
     unique_items = set()
-    for k, v in inventories.items():
-            count += int(v.get('quantity'))
-            unique_items.add(k)
+    for k, v in data.items():
+        count += int(v.get('quantity'))
+        unique_items.add(k)
     print(f"Total items in inventory: {count}")
     print(f"Unique item types: {len(unique_items)}\n")
     return count
 
 
-def count_percentages(inventories: dict, total_items: int) -> dict:
+def count_percentages(data: dict, total_items: int) -> dict:
     items = {}
-    for k, v in inventories.items():
+    for k, v in data.items():
         if k not in items:
             items.update({k: v.get('quantity')})
         else:
@@ -27,59 +28,77 @@ def count_percentages(inventories: dict, total_items: int) -> dict:
 
 
 def ft_inventory_system() -> None:
-    print("=== Inventory System Analysis ===")
-    if len(sys.argv) == 1:
-        raise ValueError('Error: No Data Provided')
-    inventories = {}
-    argv = sys.argv
-    value = 200
-    types = ['Scarce', 'Moderate']
-    index = 0
-    for i in argv[1:]:
-        name, quantity = i.split(':')
-        if not inventories.get(name):
-            inventories.update({name: {'quantity': int(quantity), 'value': int(value), 'type': types[index]}})
-        else:
-            quantity = int(quantity) +  inventories.get(name).get('quantity')
-            inventories.update({name: {'quantity': int(quantity), 'value': int(value), 'type': types[index]} })
-        value += 320
-        if index == 0:
-            index = 1
-        else:
-            index = 0
-    total_items = count_items(inventories)
-    print("=== Current Inventory ===")
-    items = count_percentages(inventories, total_items)
-    print("\n=== Inventory Statistics ===")
-    most_least_abundant(items)
-    print("\n=== Item Categories ===")
-    display_item_categories(inventories)
-    print("\n=== Management Suggestions ===")
-    print("Restock needed: ", end="")
-    restock_items = [k for k, v in items.items() if v.get('units') <= 1]
-    print(restock_items)
-    print("\n=== Dictionary Properties Demo ===")
-    dict_keys = [k for k in inventories.keys()]
-    dict_values = [
-        v.get('value') for v in inventories.values()
-    ]
-    print("Dictionary keys: ", dict_keys)
-    print("Dictionary values: ", dict_values)
-    print("Sample lookup - 'sword' in inventory: ", end="")
-    print(f"{lookup_for_item(inventories, 'sword')}")
+    try:
+        print("=== Inventory System Analysis ===")
+        if len(sys.argv) == 1:
+            raise ValueError('Error: No Data Provided')
+        data = {}
+        argv = sys.argv
+        value = 200
+        types = ['Scarce', 'Moderate']
+        index = 0
+        for i in argv[1:]:
+            name, quantity = i.split(':')
+            if int(quantity) < 1:
+                raise ValueError("Error: Quantity Should be Positive")
+            if not data.get(name):
+                data.update(
+                    {
+                        name: {
+                            'quantity': int(quantity),
+                            'value': int(value),
+                            'type': types[index]
+                        }
+                    }
+                )
+            else:
+                quantity = int(quantity) + data.get(name).get('quantity')
+                data.update({
+                    name: {
+                        'quantity': int(quantity),
+                        'value': int(value), 'type': types[index]
+                    }
+                })
+            value += 320
+            if index == 0:
+                index = 1
+            else:
+                index = 0
+        total_items = count_items(data)
+        print("=== Current Inventory ===")
+        items = count_percentages(data, total_items)
+        print("\n=== Inventory Statistics ===")
+        most_least_abundant(items)
+        print("\n=== Item Categories ===")
+        display_item_categories(data)
+        print("\n=== Management Suggestions ===")
+        print("Restock needed: ", end="")
+        restock_items = [k for k, v in items.items() if v.get('units') <= 1]
+        print(restock_items)
+        print("\n=== Dictionary Properties Demo ===")
+        dict_keys = [k for k in data.keys()]
+        dict_values = [
+            v.get('value') for v in data.values()
+        ]
+        print("Dictionary keys: ", dict_keys)
+        print("Dictionary values: ", dict_values)
+        print("Sample lookup - 'sword' in inventory: ", end="")
+        print(f"{lookup_for_item(data, 'sword')}")
+    except Exception as e:
+        print(e)
 
 
-def lookup_for_item(inventories: dict, item: str) -> bool:
-    for k in inventories.keys():
+def lookup_for_item(data: dict, item: str) -> bool:
+    for k in data.keys():
         if k == item:
             return True
     return False
 
 
-def display_item_categories(inventories: dict) -> None:
+def display_item_categories(data: dict) -> None:
     moderate = {}
     scarce = {}
-    for k, v in inventories.items():
+    for k, v in data.items():
         if v.get("type").lower() == 'moderate':
             if k in moderate:
                 moderate.update({k: moderate.get(k) + v.get('quantity')})
@@ -115,7 +134,5 @@ def most_least_abundant(items: dict) -> None:
     print(f"Least abundant: {n} ({u.get('units')} units)")
 
 
-try:
+if __name__ == '__main__':
     ft_inventory_system()
-except Exception as e:
-    print(e)

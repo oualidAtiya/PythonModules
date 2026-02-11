@@ -168,19 +168,20 @@ def combined_analytics(players: dict) -> None:
 
 
 def ft_analytics_dashboard() -> None:
-    print("=== Game Analytics Dashboard ===\n")
-    players = get_data().get('players')
-    print("=== List Comprehension Examples ===")
-    list_comprehension(players)
-    print("\n=== Dict Comprehension Examples ===")
-    dict_comprehension(players)
-    print("=== Set Comprehension Examples ===")
-    set_comprehension(get_data().get('sessions'), players)
-    print("=== Combined Analysis ===")
-    combined_analytics(players)
+    try:
+        print("=== Game Analytics Dashboard ===\n")
+        players = get_data().get('players')
+        print("=== List Comprehension Examples ===")
+        list_comprehension(players)
+        print("\n=== Dict Comprehension Examples ===")
+        dict_comprehension(players)
+        print("=== Set Comprehension Examples ===")
+        set_comprehension(get_data().get('sessions'), players)
+        print("=== Combined Analysis ===")
+        combined_analytics(players)
+    except Exception as e:
+        print(e)
 
 
-try:
+if __name__ == '__main__':
     ft_analytics_dashboard()
-except Exception as e:
-    print(e)
