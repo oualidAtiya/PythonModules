@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, List, Dict, Union, Protocol
+from typing import Any, List, Dict, Union, Optional, Protocol
 from time import time
 
 
@@ -23,13 +23,13 @@ class ProcessingPipeline(ABC):
 class NexusManager:
     def __init__(self) -> None:
         print("Initializing Nexus Manager...")
-        print("Pipeline capacity: 1000 streams/second")
+        print("Pipeline capacity: 1000 streams/second\n")
         self.pipelines: List[ProcessingPipeline] = []
 
-    def add_pipeline(self, pipeline: ProcessingPipeline) -> None:
+    def add_pipeline(self, pipeline: Optional[ProcessingPipeline]) -> None:
         self.pipelines.append(pipeline)
 
-    def process_data(self, data: any) -> None:
+    def process_data(self, data: Any) -> None:
         for pipeline in self.pipelines:
             pipe_name = pipeline.__class__.__name__
             _format = data.get('format')
@@ -103,7 +103,7 @@ class StreamAdapter(ProcessingPipeline):
 
 
 class InputStage:
-    def process(self, data: Any) -> Any:
+    def process(self, data: Any) -> Dict:
         if data.get('pipeline') == 'JSONAdapter':
             json_data = data.get('data')
             print(f"Input: {json_data}")
@@ -145,7 +145,7 @@ class InputStage:
 
 class TransformStage:
     def process(self, data: Any) -> Dict:
-        if data.get('data'):
+        if data.get('data') is not None:
             if data.get('pipeline') == 'JSONAdapter':
                 print("Transform: Enriched with metadata and validation")
                 json_data = data.get('data')
@@ -158,7 +158,7 @@ class TransformStage:
                 print("Transform: Parsed and structured data")
                 csv_data = data.get('data')
                 lines = csv_data.split('\n')
-                data.update({'activity': {'logged': 0}})
+                data.update({'activity': {key: 0 for key in ['logged']}})
                 activ = data.get('activity')
                 for line in lines[1:]:
                     columns = line.split(',')
@@ -183,7 +183,7 @@ class TransformStage:
 
 
 class OutputStage:
-    def process(self, data: Any) -> Any:
+    def process(self, data: Any) -> str:
         if data.get('pipeline') == 'JSONAdapter':
             j_data = data.get('data')
             print("Output: Processed temperature reading: ", end="")
@@ -194,6 +194,7 @@ class OutputStage:
         elif data.get('pipeline') == 'StreamAdapter':
             print(f"Output: Stream summary: {data.get('readings')}"
                   f" readings, avg: {data.get('avg'):.1f}\n")
+        return ""
 
 
 if __name__ == '__main__':
@@ -201,7 +202,7 @@ if __name__ == '__main__':
         print("=== CODE NEXUS - ENTERPRISE PIPELINE SYSTEM ===\n")
 
         manager = NexusManager()
-        print("Creating Data Processing Pipeline...\n")
+        print("Creating Data Processing Pipeline...")
         print("Stage 1: Input validation and parsing")
         stage1 = InputStage()
         print("Stage 2: Data transformation and enrichment")
@@ -211,7 +212,7 @@ if __name__ == '__main__':
         print("\n=== Multi-Format Data Processing ===\n")
         json_data = {"sensor": "temp", "value": 23.5, "unit": 'C'}
         csv_data = "user,action,timestamp\noualid,logged,2026-02-10"
-        stream_data = [50, 60, 90]
+        stream_data = [40, 50, 10]
         print("Processing JSON data through pipeline...")
         json_adapter_pipeline = JSONAdapter('J_01')
         csv_adapter_pipeline = CSVAdapter('C_01')
@@ -244,15 +245,11 @@ if __name__ == '__main__':
         pipelines[2].add_stage(stage3)
 
         result = {"sensor": "temp", "value": 23.5, "unit": 'C'}
-        record_count = 0
         print("Data flow: Raw -> Processed -> Analyzed -> Stored")
         for pipe in pipelines:
             result = pipe.process(result)
-        print("Chain result: 3 records processed"
-              "through 3-stage pipeline")
-        print(f"Performance: 95% efficiency, {(time() - start_time):.2f}s "
+        print(f"{(time() - start_time):.5f}s "
               "total processing time\n")
-
         print("=== Error Recovery Test ===")
         print("Simulating pipeline failure...")
         csv_data = "fname, lname, age\n oualid"

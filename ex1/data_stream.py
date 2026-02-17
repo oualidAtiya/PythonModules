@@ -29,35 +29,40 @@ class SensorStream(DataStream):
                     criteria: Optional[str] = None) -> List[Any]:
         if criteria == "high":
             return [
-                d for d in data_batch if d.get('temp') > 100
-                or d.get("humidity") > 70
-                or d.get("pressure") > 2000
+                d for d in data_batch
+                if d.get('temp') is not None and d.get('temp') > 100
+                or d.get("humidity") is not None and d.get("humidity") > 100
+                or d.get("pressure") is not None and d.get("pressure") > 100
             ]
         return data_batch
 
     def process_batch(self, data_batch: List[Any]) -> str:
-        if not isinstance(data_batch, list):
-            raise ValueError("Data is Invalid")
+        if not isinstance(data_batch, list) or len(data_batch) == 0:
+            raise ValueError("Data Should Be No Empty List")
         keys = ['temp', 'humidity', 'pressure']
-        if len(data_batch) != 3:
-            raise ValueError("Enter Exactly Three Elements.")
+        temps = []
+        read_count = 0
         for d in data_batch:
             if (isinstance(d, dict) and len(d.keys()) == 1):
-                key = list(d.keys())[0]
-                if isinstance(key, str) and key.lower() in keys:
-                    if key.lower() == 'temp':
-                        self._stats.update({
-                            'avg_temp': d.get(key),
-                            'readings': len(data_batch)
-                        })
-                        if d.get(key) > 100:
-                            print("Extreme Value For Temp is [100]")
+                key, value = next(iter(d.items()))
+                if isinstance(key, str) and key in keys:
+                    if (not isinstance(value, (bool))
+                       and isinstance(value, (float, int))):
+                        if key == 'temp':
+                            temps.append(value)
+                            if value > 100:
+                                print("Extreme Value For Temp is [100]")
+                        read_count += 1
+                    else:
+                        raise ValueError("Value Should Be Number")
                 else:
-                    raise ValueError("Data is Invalid")
-                if isinstance(d.get(key), (int, float)):
-                    continue
+                    raise ValueError("Key is Invalid")
             else:
-                raise ValueError("Data is Invalid")
+                raise ValueError("Dict Required And Only One Key Allowed")
+        self._stats.update({
+            'avg_temp': sum(temps) / len(temps) if len(temps) > 0 else 0,
+            'readings': read_count
+        })
         return f"Sensor analysis: {self._stats['readings']} readings processed"
 
     def get_stats(self) -> Dict[str, Union[str, int, float]]:
@@ -71,40 +76,41 @@ class TransactionStream(DataStream):
         super().__init__(stream_id)
 
     def process_batch(self, data_batch: List[Any]) -> str:
-        if not isinstance(data_batch, list):
+        if not isinstance(data_batch, list) or len(data_batch) == 0:
             raise ValueError("Data is Invalid")
         keys = ['buy', 'sell']
         operations = 0
         for d in data_batch:
-            if (isinstance(d, dict) and len(d.keys()) == 1):
-                key = list(d.keys())[0]
-                if isinstance(key, str) and key.lower() in keys:
-                    if key.lower() == 'buy':
-                        if self._stats.get('buy'):
-                            prev_value = self._stats.get('buy')
-                            self._stats.update({
-                                'buy': prev_value + d.get(key)
-                            })
-                        else:
-                            self._stats.update({'buy': d.get(key)})
+            if (not isinstance(d, dict) or len(d.keys()) != 1):
+                raise ValueError("Data is Invalid")
+            key, value = next(iter(d.items()))
+            key = key.lower()
+            if (isinstance(key, str) and key in keys
+                and not isinstance(value, bool)
+                    and isinstance(value, (int, float))):
+                if key == 'buy':
+                    if key in self._stats:
+                        prev_value = self._stats.get('buy')
+                        self._stats.update({
+                            'buy': prev_value + value
+                        })
                     else:
-                        if self._stats.get('sell'):
-                            prev_value = self._stats.get('sell')
-                            self._stats.update({
-                                'sell': prev_value + d.get(key)
-                            })
-                        else:
-                            self._stats.update({'sell': d.get(key)})
-                    operations += 1
+                        self._stats.update({'buy': value})
                 else:
-                    raise ValueError("Data is Invalid")
-                if isinstance(d.get(key), (int, float)):
-                    continue
+                    if key in self._stats:
+                        prev_value = self._stats.get('sell')
+                        self._stats.update({
+                            'sell': prev_value + value
+                        })
+                    else:
+                        self._stats.update({'sell': value})
+                operations += 1
             else:
                 raise ValueError("Data is Invalid")
+
         self._stats.update({'operations': operations})
-        buy = self._stats.get('buy')
-        sell = self._stats.get('sell')
+        buy = self._stats.get('buy', 0)
+        sell = self._stats.get('sell', 0)
         self._stats.update({"net_flow": buy - sell})
         return f"Transaction analysis: {self._stats.get('operations')} " +\
             "operations"
@@ -113,10 +119,14 @@ class TransactionStream(DataStream):
                     criteria: Optional[str] = None) -> List[Any]:
         if criteria == "high":
             return [
-                d for d in data_batch if d.get('sell') > 100
-                or d.get('buy') > 100
+                d for d in data_batch
+                if d.get('sell') is not None and d.get('sell') > 100
+                or d.get('buy') is not None and d.get('buy') > 100
             ]
         return data_batch
+
+    def get_stats(self) -> Dict[str, Union[str, int, float]]:
+        return self._stats
 
 
 class EventStream(DataStream):
@@ -130,9 +140,9 @@ class EventStream(DataStream):
             raise ValueError("Data is Invalid")
         events_count = 0
         for event in data_batch:
-            if isinstance(event, str):
+            if isinstance(event, str) and event != '' and event != '\0':
                 if event.lower() == 'error':
-                    if self._stats.get('error_count'):
+                    if 'error_count' in self._stats:
                         prev_value = self._stats.get('error_count')
                         self._stats.update({
                             'error_count': prev_value + 1
@@ -143,15 +153,21 @@ class EventStream(DataStream):
                     events_count += 1
             else:
                 raise ValueError("Data is Invalid")
+        if 'error_count' not in self._stats:
+            self._stats.update({'error_count': 0})
         return f"Event analysis: {len(data_batch)} events"
 
     def filter_data(self, data_batch: List[Any],
                     criteria: Optional[str] = None) -> List[Any]:
         if criteria == 'high':
             return [
-                d for d in data_batch if d.lower() == 'error'
+                d for d in data_batch
+                if d.lower() == 'error'
             ]
         return data_batch
+
+    def get_stats(self) -> Dict[str, Union[str, int, float]]:
+        return self._stats
 
 
 class StreamProcessor():
@@ -161,9 +177,11 @@ class StreamProcessor():
     def add_stream(self, stream: DataStream) -> None:
         self.streams.append(stream)
 
-    def process_streams(self) -> None:
-        for stream in self.streams:
+    def process_streams(self, data: Any) -> None:
+        for i, stream in enumerate(self.streams):
             stats = stream.get_stats()
+            stream.process_batch(data[i])
+
             if stream.__class__.__name__ == "SensorStream":
                 print(f"- Sensor data: {stats.get('readings')} readings "
                       "processed")
@@ -174,47 +192,42 @@ class StreamProcessor():
                 print(f"- Event data: {stats.get('error_count')} "
                       "events processed")
 
-    def filter_streams(self) -> Dict[str, int]:
+    def filter_streams(self, data: Any) -> Dict[str, int]:
         result = {
-            "sensor_count": 0,
-            "transaction_count": 0,
-            "events_count": 0
-        }
-        data = [
-            [{'Temp': 22.5}, {"humidity": 65}, {'pressure': 99}],
-            [{'buy': 100}, {'sell': 150}, {'buy': 75}],
-            ['login', 'error', 'logout']
-        ]
-        for stream in self.streams:
-            if stream.__class__.__name__ == "SensorStream":
+            key: 0 for key in ["sensor_count", "transaction_count",
+                               "events_count"]}
+        for s in self.streams:
+            stream_name = s.__class__.__name__
+            if stream_name == "SensorStream":
                 result.update({
-                    "sensor_count": len(stream.filter_data(data[0]))
+                    "sensor_count": len(s.filter_data(data[0], 'high'))
                 })
-            elif stream.__class__.__name__ == "TransactionStream":
+            elif stream_name == "TransactionStream":
                 result.update({
-                    "transaction_count": len(stream.filter_data(data[1]))
+                    "transaction_count": len(s.filter_data(data[1], 'high'))
                 })
-            elif stream.__class__.__name__ == "EventStream":
+            elif stream_name == "EventStream":
                 result.update({
-                    "events_count": len(stream.filter_data(data[2]))
+                    "events_count": len(s.filter_data(data[2], 'high'))
                 })
         return result
 
 
-def main():
+def main() -> None:
     try:
-        sensor = SensorStream('ENSOR_001')
-        sensor_data = [{'Temp': 22.5}, {"humidity": 65}, {'pressure': 99}]
+        sensor = SensorStream('SENSOR_001')
+        sensor_data = [{"temp": 22.5}, {"humidity": 65}, {'pressure': 1013}]
         print(f"Processing sensor batch: {sensor_data}")
         m = sensor.process_batch(sensor_data)
         sensor_stats = sensor.get_stats()
         print(f"{m}, avg temp: {sensor_stats.get('avg_temp')}°C\n")
     except Exception as e:
         print(f"Type: {e.__class__.__name__}, {e}")
+        return None
 
     try:
         transaction = TransactionStream('TRANS_001')
-        transaction_data = [{'buy': 100}, {'sell': 150}, {'buy': 75}]
+        transaction_data = [{'buy': 100}, {'buy': 0}, {'buy': 200}]
         print(f"Processing transaction batch: {transaction_data}")
         m = transaction.process_batch(transaction_data)
         transaction_stats = transaction.get_stats()
@@ -223,28 +236,35 @@ def main():
               f"{transaction_stats.get('net_flow')} units\n")
     except Exception as e:
         print(f"Type: {e.__class__.__name__}, {e}")
+        return None
 
     try:
         event = EventStream('EVENT_001')
-        event_data = ['login', 'error', 'logout']
+        event_data = ['logged', 'error', 'info']
         print(f"Processing event batch: {event_data}")
         m = event.process_batch(event_data)
         event_stats = event.get_stats()
         print(f"{m}, {event_stats.get('error_count')} error dectected\n")
     except Exception as e:
         print(f"Type: {e.__class__.__name__}, {e}")
+        return None
 
     try:
         print("=== Polymorphic Stream Processing ===")
         print("Processing mixed stream types through unified interface...\n")
+        data = [
+            [{'temp': 5000}, {"humidity": 5000}, {'pressure': 99}],
+            [{'buy': 10}, {'sell': 500}, {'buy': 600}],
+            ['login', 'error', 'logout']
+        ]
         stream_processor = StreamProcessor()
         stream_processor.add_stream(sensor)
         stream_processor.add_stream(transaction)
         stream_processor.add_stream(event)
         print("Batch 1 Results:")
-        stream_processor.process_streams()
+        stream_processor.process_streams(data)
         print("\nStream filtering active: High-priority data only")
-        result = stream_processor.filter_streams()
+        result = stream_processor.filter_streams(data)
         print(f"Filtered results: {result.get('sensor_count')} ", end="")
         print(f"critical sensor alerts, {result.get('transaction_count')} "
               "large transaction\n")

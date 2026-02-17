@@ -1,10 +1,8 @@
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, List, Dict, Union, Optional
 
 
 class DataProcessor(ABC):
-    def __init__(self) -> None:
-        pass
 
     @abstractmethod
     def process(self, data: Any) -> str:
@@ -20,27 +18,28 @@ class DataProcessor(ABC):
 
 class NumericProcessor(DataProcessor):
     def __init__(self) -> None:
+        super().__init__()
         print("Initializing Numeric Processor...")
 
     def validate(self, data: Any) -> bool:
-        if isinstance(data, int) or isinstance(data, float):
+        if not isinstance(data, bool) and isinstance(data, (int, float)):
             return True
-        elif isinstance(data, list):
+        elif isinstance(data, list) and len(data) > 0:
             for i in data:
-                if not isinstance(i, int) and not isinstance(i, float):
+                if isinstance(i, bool) or not isinstance(i, (float, int)):
                     return False
             return True
         else:
             return False
 
-    def process(self, data: Any) -> str | None:
+    def process(self, data: Any) -> str:
         if not self.validate(data):
             raise ValueError("The Data Not Valid\n")
         else:
             _sum = 0
-            if isinstance(data, int) or isinstance(data, float):
-                _sum = data
-                _len = 1
+            if isinstance(data, (int, float)):
+                _sum: Union[float, int] = data
+                _len: int = 1
             else:
                 _len = len(data)
                 for i in data:
@@ -49,9 +48,13 @@ class NumericProcessor(DataProcessor):
                 f"avg={_sum / _len}\n"
             return output
 
+    def format_output(self, result: str) -> str:
+        return f"Output: {result}"
+
 
 class TextProcessor(DataProcessor):
     def __init__(self) -> None:
+        super().__init__()
         print("Initializing Text Processor...")
 
     def validate(self, data: Any) -> bool:
@@ -59,28 +62,33 @@ class TextProcessor(DataProcessor):
             return True
         return False
 
-    def process(self, data: Any) -> str | None:
+    def process(self, data: Any) -> str:
         if not self.validate(data):
             raise ValueError("The Data Not Valid\n")
         else:
-            words = data.strip().split(' ')
+            words = data.split()
             words_count = len(words)
             char_count = sum(len(word) for word in words) + words_count - 1
             output = f"Processed text: {char_count} characters, " + \
                 f"{words_count} words\n"
             return output
 
+    def format_output(self, result: str) -> str:
+        return f"Output: {result}"
+
 
 class LogProcessor(DataProcessor):
     def __init__(self) -> None:
+        super().__init__()
         print("Initializing Log Processor...")
 
     def validate(self, data: Any) -> bool:
-        if isinstance(data, str) and ':' in data:
-            return True
+        if isinstance(data, str):
+            parts = data.split(":")
+            return len(parts) == 2 and parts[0] != "" and parts[1] != ""
         return False
 
-    def process(self, data: Any) -> str | None:
+    def process(self, data: Any) -> str:
         if not self.validate(data):
             raise ValueError("The Data Not Valid\n")
         else:
@@ -94,12 +102,15 @@ class LogProcessor(DataProcessor):
             output = f"[{tag}] {error_type.upper()} level detected:{message}\n"
             return output
 
+    def format_output(self, result: str) -> str:
+        return f"Output: {result}"
+
 
 def main() -> None:
     print("=== CODE NEXUS - DATA PROCESSOR FOUNDATION ===\n")
     try:
         num = NumericProcessor()
-        data = None
+        data: List[Union[int, float]] | Union[float, int] = [1, 2, 3, 4, 5]
         print(f"Processing data: {data}")
         output = num.process(data)
         print("Validation: Numeric data verified")
@@ -128,18 +139,18 @@ def main() -> None:
         print(f"{e.__class__.__name__}: {e}")
 
     try:
-        print("\n=== Polymorphic Processing Demo ===")
+        print("=== Polymorphic Processing Demo ===")
         print("Processing multiple data types through same interface...")
-        processors = [
+        processors: Optional[List] = [
             num,
             text,
             log
         ]
-        data = [
-            [1, 2, 3],
-            "       word word word",
-            "INFO: system ready"
-        ]
+        data: Dict = {
+            0: [1, 2, 3],
+            1: "word wordddd ",
+            2: "INFO: System ready"
+        }
         for i, p in enumerate(processors):
             output = p.process(data[i])
             print(f"Result: {i + 1} {output}", end="")
