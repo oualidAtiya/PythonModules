@@ -17,9 +17,6 @@ class CreatureCard(Card):
 
     def play(self, game_state: Dict) -> Dict:
         is_playable = self.is_playable(game_state['available_mana'])
-        print(f"Playing {self.name} with {game_state['available_mana']} "
-              "mana available:")
-        print("Playable:", is_playable)
         if is_playable:
             return {
                 'card_played': self.name,

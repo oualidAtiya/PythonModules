@@ -16,7 +16,6 @@ class ArtifactCard(Card):
         self.type = Type.ARTIFICATE.value
 
     def play(self, game_state: Dict) -> Dict:
-        self.durability -= 1
         return {
             'card_played': self.name,
             'mana_used': self.cost,

@@ -7,6 +7,9 @@ print(fire_dragon.get_card_info(), end="\n\n")
 
 game_state = {'available_mana': 6}
 play_result = fire_dragon.play(game_state)
+print(f"Playing {fire_dragon.name} with {game_state['available_mana']} "
+      "mana available:")
+print("Playable:", fire_dragon.is_playable(game_state['available_mana']))
 print("Play Result:", play_result)
 
 goblin_warrior = CreatureCard('Goblin Warrior', 1, 'Common', 2, 1)

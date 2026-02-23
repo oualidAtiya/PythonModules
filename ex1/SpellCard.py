@@ -1,5 +1,6 @@
 from ex0.Card import Card
 from enum import Enum
+from typing import Dict, List
 
 
 class Type(Enum):
@@ -12,14 +13,14 @@ class SpellCard(Card):
         self.effect_type = effect_type
         self.type = Type.SPELL.value
 
-    def play(self, game_state: dict) -> dict:
+    def play(self, game_state: Dict) -> Dict:
         return {
             'card_played': self.name,
             'mana_used': self.cost,
             'effect': self.effect_type,
         }
 
-    def resolve_effect(self, targets: list) -> dict:
+    def resolve_effect(self, targets: List) -> Dict:
         return {
             'spell': self.name,
             'effect_type': self.effect_type,
