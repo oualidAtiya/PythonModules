@@ -17,12 +17,10 @@ class AggressiveStrategy(GameStrategy):
         len_hand = len(hand)
         for i in range(len_hand - 1):
             for j in range(i + 1, len_hand):
-                if hand[i].cost > hand[j].cost:
+                if hand[i].cost < hand[j].cost:
                     temp = hand[i]
                     hand[i] = hand[j]
                     hand[j] = temp
-                j += 1
-            i += 1
 
         for card in hand:
             if self.available_mana < card.cost:
