@@ -27,6 +27,6 @@ for rank, card in enumerate(t_platform.get_leaderboard(), 1):
           f" ({info.get('win_record')}-{info.get('lose_record')})")
 
 platform_report = t_platform.generate_tournament_report()
-print("Platform Report:", platform_report)
+print("\nPlatform Report:", platform_report)
 print("\n=== Tournament Platform Successfully Deployed! ===")
 print("All abstract patterns working together harmoniously!")

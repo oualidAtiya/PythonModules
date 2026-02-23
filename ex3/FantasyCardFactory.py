@@ -6,6 +6,14 @@ from ex1.SpellCard import SpellCard
 from ex1.Deck import Deck
 from typing import Dict, Optional, Union
 from random import randint
+from enum import Enum
+
+
+class Names(Enum):
+    GOBLIN = 'goblin'
+    DRAGON = 'dragon'
+    FIREBALL = 'fireball'
+    MANA_RING = 'mana_ring'
 
 
 name_type = Optional[Union[str, int]]
@@ -22,9 +30,9 @@ class FantasyCardFactory(CardFactory):
     def create_creature(self, name_or_power: name_type = None) -> Card:
         name = name_or_power.lower()
         if name and name in self.types.get('creatures'):
-            if name == 'goblin':
+            if name == Names.GOBLIN.value:
                 return CreatureCard('Goblin Warrior', 2, 'Common', 1, 1)
-            elif name == 'dragon':
+            elif name == Names.DRAGON.value:
                 return CreatureCard('Fire Dragon', 5, 'Legendary', 7, 5)
             else:
                 return CreatureCard(name.capitalize(), 3, 'Common', 2, 1)
@@ -34,7 +42,7 @@ class FantasyCardFactory(CardFactory):
     def create_spell(self, name_or_power: name_type = None) -> Card:
         name = name_or_power.lower()
         if name and name in self.types.get('spells'):
-            if name == 'fireball':
+            if name == Names.FIREBALL.value:
                 return SpellCard('Lightning Bolt', 3, "Common", "Effect Type")
             else:
                 return SpellCard(name.capitalize(), 4, "Common", "Effect Type")
@@ -44,7 +52,7 @@ class FantasyCardFactory(CardFactory):
     def create_artifact(self, name_or_power: name_type = None) -> Card:
         name = name_or_power.lower()
         if name and name in self.types.get('artifacts'):
-            if name == 'mana_ring':
+            if name == Names.MANA_RING.value:
                 return ArtifactCard('Mana Ring', 4, "Common", 4, "Effect Type")
             else:
                 return ArtifactCard(name.capitalize(), 4, "Common", 4, "Effec")

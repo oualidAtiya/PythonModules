@@ -2,6 +2,11 @@ from ex0.Card import Card
 from ex2.Combatable import Combatable
 from .Rankable import Rankable
 from typing import Dict
+from enum import Enum
+
+
+class CombatType(Enum):
+    MELEE = 'melee'
 
 
 class TournamentCard(Card, Combatable, Rankable):
@@ -27,7 +32,7 @@ class TournamentCard(Card, Combatable, Rankable):
     def attack(self, target) -> Dict:
         return {
             'attacker': self.name, 'target': target.name,
-            'damage': self.att, 'combat_type': 'melee'
+            'damage': self.att, 'combat_type': CombatType.MELEE.value
         }
 
     def defend(self, incoming_damage: int) -> Dict:
