@@ -2,16 +2,15 @@
 name = "ex1"
 version = "0.1.0"
 description = ""
-package-mode = false
 authors = [
     {name = "oatiya",email = "oatiya@1337.com"}
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "numpy (==1.26.4)",
-    "requests (==2.32.3)",
+    "numpy (==2.1.0)",
+    "requests (==2.31.0)",
     "pandas (==2.2.3)",
-    "matplotlib (==3.10.0)"
+    "matplotlib (>=3.7.1)"
 ]
 [tool.poetry]
 package-mode = false
