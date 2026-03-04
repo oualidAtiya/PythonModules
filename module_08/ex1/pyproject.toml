@@ -1,0 +1,20 @@
+[project]
+name = "ex1"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "oatiya",email = "oatiya@1337.com"}
+]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy (==2.1.0)",
+    "requests (==2.31.0)",
+    "pandas (==2.2.3)",
+    "matplotlib (>=3.7.1)"
+]
+[tool.poetry]
+package-mode = false
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
